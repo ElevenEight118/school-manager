@@ -1,7 +1,45 @@
 import { saveCourseData, loadCourseData } from './storage.js';
 
-function addCourse() {
-  // TODO: Implement logic
+function isValidDate(dateString) {
+  if (
+    dateString.length !== 10 ||
+    dateString[4] !== '-' ||
+    dateString[7] !== '-'
+  ) {
+    return false;
+  }
+  const year = Number(dateString.substring(0, 4));
+  const month = Number(dateString.substring(5, 7));
+  const day = Number(dateString.substring(8, 10));
+
+  if (isNaN(year) || isNaN(month) || isNaN(day)) {
+    return false;
+  }
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+  return true;
+}
+function addCourse(name, startDate) {
+  if (!name || !startDate) {
+    console.log('ERROR: Must provide course name and start date');
+    return;
+  }
+  if (!isValidDate(startDate)) {
+    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
+    return;
+  }
+  const courses = loadCourseData();
+  let id = Math.floor(Math.random() * 100000);
+  while (courses.some((course) => course.id === id)) {
+    id = Math.floor(Math.random() * 100000);
+  }
+  const newCourse = { id, name, startDate, participants: [] };
+
+  courses.push(newCourse);
+  saveCourseData(courses);
+
+  console.log(`CREATED: ${id} ${name} ${startDate}`);
 }
 
 function updateCourse() {
