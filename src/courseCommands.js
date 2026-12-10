@@ -42,8 +42,30 @@ function addCourse(name, startDate) {
   console.log(`CREATED: ${id} ${name} ${startDate}`);
 }
 
-function updateCourse() {
-  // TODO: Implement logic
+function updateCourse(id, name, startDate) {
+  if (!id || !name || !startDate) {
+    console.log('ERROR: Must provide ID, name and start date.');
+    return;
+  }
+
+  const courses = loadCourseData();
+  const courseToUpdate = courses.find((course) => course.id === Number(id));
+
+  if (!courseToUpdate) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  if (!isValidDate(startDate)) {
+    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
+    return;
+  }
+
+  courseToUpdate.name = name;
+  courseToUpdate.startDate = startDate;
+  saveCourseData(courses);
+
+  console.log(`UPDATED: ${courseToUpdate.id} ${name} ${startDate}`);
 }
 
 function deleteCourse() {
