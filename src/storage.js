@@ -12,9 +12,11 @@ export function saveTraineeData() {
 }
 
 export function loadCourseData() {
-  // TODO: Implement
+  const data = fs.readFileSync(COURSE_DATA_FILE_PATH, 'utf-8');
+  return JSON.parse(data);
 }
 
-export function saveCourseData() {
-  // TODO: Implement
+export function saveCourseData(courses) {
+  const data = JSON.stringify(courses, null, 2);
+  fs.writeFileSync(COURSE_DATA_FILE_PATH, data);
 }
