@@ -20,6 +20,11 @@ function isValidDate(dateString) {
   }
   return true;
 }
+
+function findCourseById(courses, id) {
+  return courses.find((course) => course.id === Number(id));
+}
+
 function addCourse(name, startDate) {
   if (!name || !startDate) {
     console.log('ERROR: Must provide course name and start date');
@@ -44,12 +49,49 @@ function addCourse(name, startDate) {
   console.log(`CREATED: ${id} ${name} ${startDate}`);
 }
 
-function updateCourse() {
-  // TODO: Implement logic
+function updateCourse(id, name, startDate) {
+  if (!id || !name || !startDate) {
+    console.log('ERROR: Must provide ID, name and start date.');
+    return;
+  }
+
+  const courses = loadCourseData();
+  const courseToUpdate = findCourseById(courses, id);
+  if (!courseToUpdate) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  if (!isValidDate(startDate)) {
+    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
+    return;
+  }
+
+  courseToUpdate.name = name;
+  courseToUpdate.startDate = startDate;
+
+  if (!saveCourseData(courses)) {
+    return;
+  }
+
+  console.log(`UPDATED: ${courseToUpdate.id} ${name} ${startDate}`);
 }
 
-function deleteCourse() {
-  // TODO: Implement logic
+function deleteCourse(id) {
+  const courses = loadCourseData();
+  const courseToDelete = findCourseById(courses, id);
+  if (!courseToDelete) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  const remainingCourses = courses.filter((course) => course.id !== Number(id));
+
+  if (!saveCourseData(remainingCourses)) {
+    return;
+  }
+
+  console.log(`DELETED: ${courseToDelete.id} ${courseToDelete.name}`);
 }
 
 function joinCourse() {
