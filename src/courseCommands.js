@@ -37,7 +37,9 @@ function addCourse(name, startDate) {
   const newCourse = { id, name, startDate, participants: [] };
 
   courses.push(newCourse);
-  saveCourseData(courses);
+  if (!saveCourseData(courses)) {
+    return;
+  }
 
   console.log(`CREATED: ${id} ${name} ${startDate}`);
 }
