@@ -12,11 +12,22 @@ export function saveTraineeData() {
 }
 
 export function loadCourseData() {
-  const data = fs.readFileSync(COURSE_DATA_FILE_PATH, 'utf-8');
-  return JSON.parse(data);
+  try {
+    const data = fs.readFileSync(COURSE_DATA_FILE_PATH, 'utf-8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.log('ERROR: Could not load course data');
+    return [];
+  }
 }
 
 export function saveCourseData(courses) {
-  const data = JSON.stringify(courses, null, 2);
-  fs.writeFileSync(COURSE_DATA_FILE_PATH, data);
+  try {
+    const data = JSON.stringify(courses, null, 2);
+    fs.writeFileSync(COURSE_DATA_FILE_PATH, data);
+    return true;
+  } catch (error) {
+    console.log('ERROR: Could not save course data');
+    return false;
+  }
 }
