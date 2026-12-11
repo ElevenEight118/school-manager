@@ -65,13 +65,30 @@ function updateCourse(id, name, startDate) {
 
   courseToUpdate.name = name;
   courseToUpdate.startDate = startDate;
-  saveCourseData(courses);
+
+  if (!saveCourseData(courses)) {
+    return;
+  }
 
   console.log(`UPDATED: ${courseToUpdate.id} ${name} ${startDate}`);
 }
 
-function deleteCourse() {
-  // TODO: Implement logic
+function deleteCourse(id) {
+  const courses = loadCourseData();
+  const courseToDelete = courses.find((course) => course.id === Number(id));
+
+  if (!courseToDelete) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  const remainingCourses = courses.filter((course) => course.id !== Number(id));
+
+  if (!saveCourseData(remainingCourses)) {
+    return;
+  }
+
+  console.log(`DELETED: ${courseToDelete.id} ${courseToDelete.name}`);
 }
 
 function joinCourse() {
