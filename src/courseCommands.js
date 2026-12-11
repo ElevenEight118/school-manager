@@ -20,6 +20,11 @@ function isValidDate(dateString) {
   }
   return true;
 }
+
+function findCourseById(courses, id) {
+  return courses.find((course) => course.id === Number(id));
+}
+
 function addCourse(name, startDate) {
   if (!name || !startDate) {
     console.log('ERROR: Must provide course name and start date');
@@ -51,8 +56,7 @@ function updateCourse(id, name, startDate) {
   }
 
   const courses = loadCourseData();
-  const courseToUpdate = courses.find((course) => course.id === Number(id));
-
+  const courseToUpdate = findCourseById(courses, id);
   if (!courseToUpdate) {
     console.log(`ERROR: Course with ID ${id} does not exist`);
     return;
@@ -75,8 +79,7 @@ function updateCourse(id, name, startDate) {
 
 function deleteCourse(id) {
   const courses = loadCourseData();
-  const courseToDelete = courses.find((course) => course.id === Number(id));
-
+  const courseToDelete = findCourseById(courses, id);
   if (!courseToDelete) {
     console.log(`ERROR: Course with ID ${id} does not exist`);
     return;
