@@ -32,7 +32,7 @@ function addTrainee(args) {
   console.log(`CREATED: ${id} ${firstName} ${lastName}`);
 }
 
-function updateTrainee(args) {
+export function updateTrainee(args) {
   const id = Number(args[0]);
   const firstName = args[1];
   const lastName = args[2];
@@ -74,12 +74,59 @@ function updateTrainee(args) {
   console.log(`UPDATED: ${id} ${firstName} ${lastName}`);
 }
 
-function deleteTrainee() {
-  // TODO: Implement the logic
+function deleteTrainee(args) {
+  const id = Number(args[0]);
+
+  if (!args[0] || args[0].trim() === '') {
+    console.log('ERROR: Invalid trainee ID');
+    return;
+  }
+
+  if (!Number.isInteger(id) || id < 0) {
+    console.log('ERROR: Invalid trainee ID');
+    return;
+  }
+
+  const trainees = loadTraineeData();
+  const traineeExists = trainees.some((t) => t.id === id);
+
+  if (!traineeExists) {
+    console.log('ERROR: Trainee not found');
+    return;
+  }
+
+  const updatedTrainees = trainees.filter((t) => t.id !== id);
+
+  const saved = saveTraineeData(updatedTrainees);
+
+  if (!saved) {
+    return;
+  }
+
+  console.log(`DELETED: ${id}`);
 }
 
-function fetchTrainee() {
-  // TODO: Implement the logic
+function fetchTrainee(args) {
+  const id = Number(args[0]);
+
+  if (!args[0] || args[0].trim() === '') {
+    console.log('ERROR: Invalid trainee ID');
+    return;
+  }
+
+  if (!Number.isInteger(id) || id < 0) {
+    console.log('ERROR: Invalid trainee ID');
+    return;
+  }
+
+  const trainees = loadTraineeData();
+  const trainee = trainees.find((t) => t.id === id);
+  if (!trainee) {
+    console.log('ERROR: Trainee not found');
+    return;
+  }
+
+  console.log(`${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
 }
 
 function fetchAllTrainees() {
