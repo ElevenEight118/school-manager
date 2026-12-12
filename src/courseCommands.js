@@ -1,4 +1,5 @@
 import { saveCourseData, loadCourseData } from './storage.js';
+const MAX_PARTICIPANTS = 20;
 
 function isValidDate(dateString) {
   if (
@@ -107,7 +108,30 @@ function getCourse() {
 }
 
 function getAllCourses() {
-  // TODO: Implement logic
+  const courses = loadCourseData();
+
+  courses.sort((a, b) => {
+    if (a.startDate < b.startDate) {
+      return -1;
+    }
+    if (a.startDate > b.startDate) {
+      return 1;
+    }
+    return 0;
+  });
+
+  console.log('Courses:');
+
+  courses.forEach((course) => {
+    const count = course.participants.length;
+    const fullLabel = count >= MAX_PARTICIPANTS ? ' FULL' : '';
+    console.log(
+      `${course.id} ${course.name} ${course.startDate} ${count}${fullLabel}`
+    );
+  });
+
+  console.log('');
+  console.log(`Total: ${courses.length}`);
 }
 
 export function handleCourseCommand(subcommand, args) {
