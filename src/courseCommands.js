@@ -231,5 +231,21 @@ function getAllCourses() {
 }
 
 export function handleCourseCommand(subcommand, args) {
-  // Read the subcommand and call the appropriate function with the arguments
+  if (subcommand === 'ADD') {
+    addCourse(args[0], args[1]);
+  } else if (subcommand === 'UPDATE') {
+    updateCourse(args[0], args[1], args[2]);
+  } else if (subcommand === 'DELETE') {
+    deleteCourse(args[0]);
+  } else if (subcommand === 'JOIN') {
+    joinCourse(args[0], args[1]);
+  } else if (subcommand === 'LEAVE') {
+    leaveCourse(args[0], args[1]);
+  } else if (subcommand === 'GET') {
+    getCourse(args[0]);
+  } else if (subcommand === 'GETALL') {
+    getAllCourses();
+  } else {
+    console.log('ERROR: Unknown command');
+  }
 }
