@@ -1,5 +1,6 @@
 import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
 const MAX_PARTICIPANTS = 20;
+const MAX_COURSES_PER_TRAINEE = 5;
 
 function isValidDate(dateString) {
   if (
@@ -95,8 +96,51 @@ function deleteCourse(id) {
   console.log(`DELETED: ${courseToDelete.id} ${courseToDelete.name}`);
 }
 
-function joinCourse() {
-  // TODO: Implement logic
+function joinCourse(courseId, traineeId) {
+  if (!courseId || !traineeId) {
+    console.log('ERROR: Must provide course ID and trainee ID');
+    return;
+  }
+
+  const courses = loadCourseData();
+  const course = findCourseById(courses, courseId);
+  if (!course) {
+    console.log(`ERROR: Course with ID ${courseId} does not exist`);
+    return;
+  }
+
+  const trainees = loadTraineeData();
+  const trainee = trainees.find((person) => person.id === Number(traineeId));
+  if (!trainee) {
+    console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
+    return;
+  }
+
+  if (course.participants.includes(trainee.id)) {
+    console.log('ERROR: The Trainee has already joined this course');
+    return;
+  }
+
+  if (course.participants.length >= MAX_PARTICIPANTS) {
+    console.log('ERROR: The course is full.');
+    return;
+  }
+
+  const traineeCourses = courses.filter((existingCourse) =>
+    existingCourse.participants.includes(trainee.id)
+  );
+  if (traineeCourses.length >= MAX_COURSES_PER_TRAINEE) {
+    console.log('ERROR: A trainee is not allowed to join more than 5 courses.');
+    return;
+  }
+
+  course.participants.push(trainee.id);
+
+  if (!saveCourseData(courses)) {
+    return;
+  }
+
+  console.log(`${trainee.firstName} ${trainee.lastName} Joined ${course.name}`);
 }
 
 function leaveCourse() {
