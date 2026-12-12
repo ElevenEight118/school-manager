@@ -2,7 +2,7 @@ import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
 const MAX_PARTICIPANTS = 20;
 const MAX_COURSES_PER_TRAINEE = 5;
 
-function isValidDate(dateString) {
+export function isValidDate(dateString) {
   if (
     dateString.length !== 10 ||
     dateString[4] !== '-' ||
@@ -23,7 +23,7 @@ function isValidDate(dateString) {
   return true;
 }
 
-function findCourseById(courses, id) {
+export function findCourseById(courses, id) {
   return courses.find((course) => course.id === Number(id));
 }
 
