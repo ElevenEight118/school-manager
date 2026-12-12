@@ -1,15 +1,97 @@
 import { saveCourseData, loadCourseData } from './storage.js';
 
-function addCourse() {
-  // TODO: Implement logic
+function isValidDate(dateString) {
+  if (
+    dateString.length !== 10 ||
+    dateString[4] !== '-' ||
+    dateString[7] !== '-'
+  ) {
+    return false;
+  }
+  const year = Number(dateString.substring(0, 4));
+  const month = Number(dateString.substring(5, 7));
+  const day = Number(dateString.substring(8, 10));
+
+  if (isNaN(year) || isNaN(month) || isNaN(day)) {
+    return false;
+  }
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+  return true;
 }
 
-function updateCourse() {
-  // TODO: Implement logic
+function findCourseById(courses, id) {
+  return courses.find((course) => course.id === Number(id));
 }
 
-function deleteCourse() {
-  // TODO: Implement logic
+function addCourse(name, startDate) {
+  if (!name || !startDate) {
+    console.log('ERROR: Must provide course name and start date');
+    return;
+  }
+  if (!isValidDate(startDate)) {
+    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
+    return;
+  }
+  const courses = loadCourseData();
+  let id = Math.floor(Math.random() * 100000);
+  while (courses.some((course) => course.id === id)) {
+    id = Math.floor(Math.random() * 100000);
+  }
+  const newCourse = { id, name, startDate, participants: [] };
+
+  courses.push(newCourse);
+  if (!saveCourseData(courses)) {
+    return;
+  }
+
+  console.log(`CREATED: ${id} ${name} ${startDate}`);
+}
+
+function updateCourse(id, name, startDate) {
+  if (!id || !name || !startDate) {
+    console.log('ERROR: Must provide ID, name and start date.');
+    return;
+  }
+
+  const courses = loadCourseData();
+  const courseToUpdate = findCourseById(courses, id);
+  if (!courseToUpdate) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  if (!isValidDate(startDate)) {
+    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
+    return;
+  }
+
+  courseToUpdate.name = name;
+  courseToUpdate.startDate = startDate;
+
+  if (!saveCourseData(courses)) {
+    return;
+  }
+
+  console.log(`UPDATED: ${courseToUpdate.id} ${name} ${startDate}`);
+}
+
+function deleteCourse(id) {
+  const courses = loadCourseData();
+  const courseToDelete = findCourseById(courses, id);
+  if (!courseToDelete) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  const remainingCourses = courses.filter((course) => course.id !== Number(id));
+
+  if (!saveCourseData(remainingCourses)) {
+    return;
+  }
+
+  console.log(`DELETED: ${courseToDelete.id} ${courseToDelete.name}`);
 }
 
 function joinCourse() {
