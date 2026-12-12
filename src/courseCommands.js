@@ -143,8 +143,40 @@ function joinCourse(courseId, traineeId) {
   console.log(`${trainee.firstName} ${trainee.lastName} Joined ${course.name}`);
 }
 
-function leaveCourse() {
-  // TODO: Implement logic
+function leaveCourse(courseId, traineeId) {
+  if (!courseId || !traineeId) {
+    console.log('ERROR: Must provide course ID and trainee ID');
+    return;
+  }
+
+  const courses = loadCourseData();
+  const course = findCourseById(courses, courseId);
+  if (!course) {
+    console.log(`ERROR: Course with ID ${courseId} does not exist`);
+    return;
+  }
+
+  const trainees = loadTraineeData();
+  const trainee = trainees.find((person) => person.id === Number(traineeId));
+  if (!trainee) {
+    console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
+    return;
+  }
+
+  if (!course.participants.includes(trainee.id)) {
+    console.log('ERROR: The Trainee did not join the course');
+    return;
+  }
+
+  course.participants = course.participants.filter(
+    (participantId) => participantId !== trainee.id
+  );
+
+  if (!saveCourseData(courses)) {
+    return;
+  }
+
+  console.log(`${trainee.firstName} ${trainee.lastName} Left ${course.name}`);
 }
 
 function getCourse(id) {
