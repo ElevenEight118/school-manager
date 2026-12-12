@@ -1,4 +1,4 @@
-import { saveCourseData, loadCourseData } from './storage.js';
+import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
 const MAX_PARTICIPANTS = 20;
 
 function isValidDate(dateString) {
@@ -103,8 +103,28 @@ function leaveCourse() {
   // TODO: Implement logic
 }
 
-function getCourse() {
-  // TODO: Implement logic
+function getCourse(id) {
+  const courses = loadCourseData();
+  const course = findCourseById(courses, id);
+
+  if (!course) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  const trainees = loadTraineeData();
+
+  console.log(`${course.id} ${course.name} ${course.startDate}`);
+  console.log(`Participants (${course.participants.length}):`);
+
+  course.participants.forEach((traineeId) => {
+    const participant = trainees.find((trainee) => trainee.id === traineeId);
+    if (participant) {
+      console.log(
+        `- ${participant.id} ${participant.firstName} ${participant.lastName}`
+      );
+    }
+  });
 }
 
 function getAllCourses() {
