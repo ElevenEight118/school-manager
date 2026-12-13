@@ -191,15 +191,16 @@ function getCourse(id) {
   const trainees = loadTraineeData();
 
   console.log(`${course.id} ${course.name} ${course.startDate}`);
-  console.log(`Participants (${course.participants.length}):`);
+  const participants = trainees.filter((trainee) =>
+    course.participants.includes(trainee.id)
+  );
 
-  course.participants.forEach((traineeId) => {
-    const participant = trainees.find((trainee) => trainee.id === traineeId);
-    if (participant) {
-      console.log(
-        `- ${participant.id} ${participant.firstName} ${participant.lastName}`
-      );
-    }
+  console.log(`Participants (${participants.length}):`);
+
+  participants.forEach((participant) => {
+    console.log(
+      `- ${participant.id} ${participant.firstName} ${participant.lastName}`
+    );
   });
 }
 
