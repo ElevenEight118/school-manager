@@ -1,4 +1,9 @@
-import { saveTraineeData, loadTraineeData } from './storage.js';
+import {
+  saveTraineeData,
+  loadTraineeData,
+  saveCourseData,
+  loadCourseData,
+} from './storage.js';
 
 function addTrainee(args) {
   const firstName = args[0];
@@ -10,6 +15,9 @@ function addTrainee(args) {
   }
 
   const trainees = loadTraineeData();
+  if (trainees === null) {
+    return;
+  }
 
   let id = Math.floor(Math.random() * 100000);
   while (trainees.some((trainee) => trainee.id === id)) {
@@ -25,7 +33,6 @@ function addTrainee(args) {
   trainees.push(newTrainee);
   const saved = saveTraineeData(trainees);
   if (!saved) {
-    console.log('ERROR: Failed to save trainee data');
     return;
   }
 
@@ -36,9 +43,15 @@ export function updateTrainee(args) {
   const id = Number(args[0]);
   const firstName = args[1];
   const lastName = args[2];
-
-  if (!args[0] || args[0].trim() === '') {
-    console.log('ERROR: Invalid trainee ID');
+  if (
+    !args[1] ||
+    args[1].trim() === '' ||
+    !args[2] ||
+    args[2].trim() === '' ||
+    !args[0] ||
+    args[0].trim() === ''
+  ) {
+    console.log('ERROR: Must provide ID, first name and last name');
     return;
   }
 
@@ -47,27 +60,19 @@ export function updateTrainee(args) {
     return;
   }
 
-  if (
-    !firstName ||
-    !lastName ||
-    firstName.trim() === '' ||
-    lastName.trim() === ''
-  ) {
-    console.log('ERROR: Must provide first and last name');
+  const trainees = loadTraineeData();
+  if (trainees === null) {
     return;
   }
-
-  const trainees = loadTraineeData();
   const trainee = trainees.find((t) => t.id === id);
   if (!trainee) {
-    console.log(`ERROR: Trainee not found`);
+    console.log(`ERROR: Trainee with ID ${id} does not exist`);
     return;
   }
   trainee.firstName = firstName;
   trainee.lastName = lastName;
   const saved = saveTraineeData(trainees);
   if (!saved) {
-    console.log('ERROR: Failed to save trainee data');
     return;
   }
 
@@ -88,18 +93,36 @@ function deleteTrainee(args) {
   }
 
   const trainees = loadTraineeData();
+  if (trainees === null) {
+    return;
+  }
+  const courses = loadCourseData();
+  if (courses === null) {
+    return;
+  }
   const traineeExists = trainees.some((t) => t.id === id);
 
   if (!traineeExists) {
-    console.log('ERROR: Trainee not found');
+    console.log(`ERROR: Trainee with ID ${id} does not exist`);
     return;
   }
 
   const updatedTrainees = trainees.filter((t) => t.id !== id);
-
   const saved = saveTraineeData(updatedTrainees);
-
   if (!saved) {
+    return;
+  }
+
+  for (const course of courses) {
+    course.participants = course.participants.filter((t) => t !== id);
+  }
+  const coursesSaved = saveCourseData(courses);
+  if (!coursesSaved) {
+    const restored = saveTraineeData(trainees);
+    if (!restored) {
+      console.log('ERROR: Could not restore trainee data');
+      return;
+    }
     return;
   }
 
@@ -120,13 +143,32 @@ function fetchTrainee(args) {
   }
 
   const trainees = loadTraineeData();
-  const trainee = trainees.find((t) => t.id === id);
-  if (!trainee) {
-    console.log('ERROR: Trainee not found');
+  if (trainees === null) {
     return;
   }
 
+  const courses = loadCourseData();
+  if (courses === null) {
+    return;
+  }
+  const trainee = trainees.find((t) => t.id === id);
+  if (!trainee) {
+    console.log(`ERROR: Trainee with ID ${id} does not exist`);
+    return;
+  }
+
+  const enrolledCourses = courses.filter((course) =>
+    course.participants.includes(id)
+  );
   console.log(`${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
+  if (enrolledCourses.length <= 0) {
+    console.log(`Courses: None`);
+  } else {
+    console.log(`Courses:`);
+    enrolledCourses.forEach((course) => {
+      console.log(`  - ${course.name}`);
+    });
+  }
 }
 
 function fetchAllTrainees() {
