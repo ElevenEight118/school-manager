@@ -45,6 +45,9 @@ function addCourse(name, startDate) {
     return;
   }
   const courses = loadCourseData();
+  if (!courses) {
+    return;
+  }
   let id = Math.floor(Math.random() * 100000);
   while (courses.some((course) => course.id === id)) {
     id = Math.floor(Math.random() * 100000);
@@ -66,6 +69,9 @@ function updateCourse(id, name, startDate) {
   }
 
   const courses = loadCourseData();
+  if (!courses) {
+    return;
+  }
   const courseToUpdate = findCourseById(courses, id);
   if (!courseToUpdate) {
     console.log(`ERROR: Course with ID ${id} does not exist`);
@@ -89,6 +95,9 @@ function updateCourse(id, name, startDate) {
 
 function deleteCourse(id) {
   const courses = loadCourseData();
+  if (!courses) {
+    return;
+  }
   const courseToDelete = findCourseById(courses, id);
   if (!courseToDelete) {
     console.log(`ERROR: Course with ID ${id} does not exist`);
@@ -111,6 +120,9 @@ function joinCourse(courseId, traineeId) {
   }
 
   const courses = loadCourseData();
+  if (!courses) {
+    return;
+  }
   const course = findCourseById(courses, courseId);
   if (!course) {
     console.log(`ERROR: Course with ID ${courseId} does not exist`);
@@ -118,6 +130,9 @@ function joinCourse(courseId, traineeId) {
   }
 
   const trainees = loadTraineeData();
+  if (!trainees) {
+    return;
+  }
   const trainee = trainees.find((person) => person.id === Number(traineeId));
   if (!trainee) {
     console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
@@ -158,6 +173,9 @@ function leaveCourse(courseId, traineeId) {
   }
 
   const courses = loadCourseData();
+  if (!courses) {
+    return;
+  }
   const course = findCourseById(courses, courseId);
   if (!course) {
     console.log(`ERROR: Course with ID ${courseId} does not exist`);
@@ -165,6 +183,9 @@ function leaveCourse(courseId, traineeId) {
   }
 
   const trainees = loadTraineeData();
+  if (!trainees) {
+    return;
+  }
   const trainee = trainees.find((person) => person.id === Number(traineeId));
   if (!trainee) {
     console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
@@ -189,6 +210,9 @@ function leaveCourse(courseId, traineeId) {
 
 function getCourse(id) {
   const courses = loadCourseData();
+  if (!courses) {
+    return;
+  }
   const course = findCourseById(courses, id);
 
   if (!course) {
@@ -197,6 +221,9 @@ function getCourse(id) {
   }
 
   const trainees = loadTraineeData();
+  if (!trainees) {
+    return;
+  }
 
   console.log(`${course.id} ${course.name} ${course.startDate}`);
   const participants = trainees.filter((trainee) =>
@@ -214,6 +241,9 @@ function getCourse(id) {
 
 function getAllCourses() {
   const courses = loadCourseData();
+  if (!courses) {
+    return;
+  }
 
   courses.sort((a, b) => {
     if (a.startDate < b.startDate) {
