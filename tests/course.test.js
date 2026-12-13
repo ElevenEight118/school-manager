@@ -41,3 +41,15 @@ test('finds a course when the ID is a string', () => {
 test('returns undefined when the course does not exist', () => {
   expect(findCourseById(testCourses, 999)).toBe(undefined);
 });
+
+test('returns false for Feb 29 in a non-leap year', () => {
+  expect(isValidDate('2027-02-29')).toBe(false);
+});
+
+test('returns true for Feb 29 in a leap year', () => {
+  expect(isValidDate('2028-02-29')).toBe(true);
+});
+
+test('returns false for April 31', () => {
+  expect(isValidDate('2027-04-31')).toBe(false);
+});
