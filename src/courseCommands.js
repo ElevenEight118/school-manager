@@ -1,4 +1,5 @@
-import { saveCourseData, loadCourseData } from './storage.js';
+import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
+const MAX_PARTICIPANTS = 20;
 
 function isValidDate(dateString) {
   if (
@@ -102,12 +103,55 @@ function leaveCourse() {
   // TODO: Implement logic
 }
 
-function getCourse() {
-  // TODO: Implement logic
+function getCourse(id) {
+  const courses = loadCourseData();
+  const course = findCourseById(courses, id);
+
+  if (!course) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  const trainees = loadTraineeData();
+
+  console.log(`${course.id} ${course.name} ${course.startDate}`);
+  console.log(`Participants (${course.participants.length}):`);
+
+  course.participants.forEach((traineeId) => {
+    const participant = trainees.find((trainee) => trainee.id === traineeId);
+    if (participant) {
+      console.log(
+        `- ${participant.id} ${participant.firstName} ${participant.lastName}`
+      );
+    }
+  });
 }
 
 function getAllCourses() {
-  // TODO: Implement logic
+  const courses = loadCourseData();
+
+  courses.sort((a, b) => {
+    if (a.startDate < b.startDate) {
+      return -1;
+    }
+    if (a.startDate > b.startDate) {
+      return 1;
+    }
+    return 0;
+  });
+
+  console.log('Courses:');
+
+  courses.forEach((course) => {
+    const count = course.participants.length;
+    const fullLabel = count >= MAX_PARTICIPANTS ? ' FULL' : '';
+    console.log(
+      `${course.id} ${course.name} ${course.startDate} ${count}${fullLabel}`
+    );
+  });
+
+  console.log('');
+  console.log(`Total: ${courses.length}`);
 }
 
 export function handleCourseCommand(subcommand, args) {
