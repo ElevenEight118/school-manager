@@ -178,7 +178,16 @@ function fetchTrainee(args) {
 }
 
 function fetchAllTrainees() {
-  // TODO: Implement the logic
+  const trainees = loadTraineeData();
+  if (trainees === null) {
+    return;
+  }
+
+  trainees.sort((a, b) => a.lastName.localeCompare(b.lastName));
+  for (const trainee of trainees) {
+    console.log(`${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
+  }
+  console.log(`Total: ${trainees.length}`);
 }
 
 export function handleTraineeCommand(subcommand, args) {
