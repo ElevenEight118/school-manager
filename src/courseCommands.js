@@ -2,7 +2,7 @@ import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
 const MAX_PARTICIPANTS = 20;
 const MAX_COURSES_PER_TRAINEE = 5;
 
-function isValidDate(dateString) {
+export function isValidDate(dateString) {
   if (
     dateString.length !== 10 ||
     dateString[4] !== '-' ||
@@ -20,10 +20,18 @@ function isValidDate(dateString) {
   if (month < 1 || month > 12 || day < 1 || day > 31) {
     return false;
   }
+  const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  if (isLeapYear) {
+    daysInMonth[1] = 29;
+  }
+  if (day > daysInMonth[month - 1]) {
+    return false;
+  }
   return true;
 }
 
-function findCourseById(courses, id) {
+export function findCourseById(courses, id) {
   return courses.find((course) => course.id === Number(id));
 }
 
