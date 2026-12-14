@@ -170,17 +170,42 @@ function fetchTrainee(args) {
   if (enrolledCourses.length <= 0) {
     console.log(`Courses: None`);
   } else {
-    console.log(`Courses:`);
-    enrolledCourses.forEach((course) => {
-      console.log(`  - ${course.name}`);
-    });
+    const courseNames = enrolledCourses.map((course) => course.name);
+    console.log(`Courses: ${courseNames.join(', ')}`);
   }
 }
 
 function fetchAllTrainees() {
-  // TODO: Implement the logic
+  const trainees = loadTraineeData();
+  if (trainees === null) {
+    return;
+  }
+
+  trainees.sort((a, b) => a.lastName.localeCompare(b.lastName));
+  for (const trainee of trainees) {
+    console.log(`${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
+  }
+  console.log(`Total: ${trainees.length}`);
 }
 
 export function handleTraineeCommand(subcommand, args) {
-  // Read the subcommand and call the appropriate function with the arguments
+  switch (subcommand) {
+    case 'ADD':
+      addTrainee(args);
+      break;
+    case 'UPDATE':
+      updateTrainee(args);
+      break;
+    case 'DELETE':
+      deleteTrainee(args);
+      break;
+    case 'GET':
+      fetchTrainee(args);
+      break;
+    case 'GETALL':
+      fetchAllTrainees();
+      break;
+    default:
+      console.log(`ERROR: Unknown subcommand ${subcommand}`);
+  }
 }
