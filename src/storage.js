@@ -12,7 +12,8 @@ export function loadTraineeData() {
     if (error.code === 'ENOENT') {
       return [];
     }
-    throw error;
+    console.log('ERROR: Could not load trainee data');
+    return null;
   }
 }
 
@@ -32,8 +33,11 @@ export function loadCourseData() {
     const data = fs.readFileSync(COURSE_DATA_FILE_PATH, 'utf-8');
     return JSON.parse(data);
   } catch (error) {
+    if (error.code === 'ENOENT') {
+      return [];
+    }
     console.log('ERROR: Could not load course data');
-    return [];
+    return null;
   }
 }
 
