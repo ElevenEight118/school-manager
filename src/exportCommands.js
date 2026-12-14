@@ -1,9 +1,36 @@
 import fs from 'node:fs';
 import { loadCourseData, loadTraineeData } from './storage.js';
 
+export function isHtmlFileName(fileName) {
+  return fileName.substring(fileName.length - 5) === '.html';
+}
+
+export function escapeHtml(text) {
+  const value = `${text}`;
+  let result = '';
+  for (let i = 0; i < value.length; i++) {
+    const char = value[i];
+    if (char === '&') {
+      result += '&amp;';
+    } else if (char === '<') {
+      result += '&lt;';
+    } else if (char === '>') {
+      result += '&gt;';
+    } else {
+      result += char;
+    }
+  }
+  return result;
+}
+
 function exportHtml(fileName) {
   if (!fileName) {
     console.log('ERROR: Must provide a file name');
+    return;
+  }
+
+  if (!isHtmlFileName(fileName)) {
+    console.log('ERROR: File name must end with .html');
     return;
   }
 
@@ -19,13 +46,13 @@ function exportHtml(fileName) {
 
   let traineeRows = '';
   trainees.forEach((trainee) => {
-    traineeRows += `<tr><td>${trainee.id}</td><td>${trainee.firstName}</td><td>${trainee.lastName}</td></tr>`;
+    traineeRows += `<tr><td>${escapeHtml(trainee.id)}</td><td>${escapeHtml(trainee.firstName)}</td><td>${escapeHtml(trainee.lastName)}</td></tr>`;
   });
 
   let courseRows = '';
   courses.forEach((course) => {
     const full = course.participants.length >= 20 ? 'FULL' : '';
-    courseRows += `<tr><td>${course.id}</td><td>${course.name}</td><td>${course.startDate}</td><td>${course.participants.length}</td><td>${full}</td></tr>`;
+    courseRows += `<tr><td>${course.id}</td><td>${escapeHtml(course.name)}</td><td>${escapeHtml(course.startDate)}</td><td>${course.participants.length}</td><td>${full}</td></tr>`;
   });
 
   const html = `<!DOCTYPE html>

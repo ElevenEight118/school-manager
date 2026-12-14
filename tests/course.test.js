@@ -53,3 +53,11 @@ test('returns true for Feb 29 in a leap year', () => {
 test('returns false for April 31', () => {
   expect(isValidDate('2027-04-31')).toBe(false);
 });
+
+test('returns false when the month has a plus sign', () => {
+  expect(isValidDate('2027-+1-01')).toBe(false);
+});
+
+test('returns false when the day has a space', () => {
+  expect(isValidDate('2027-01- 1')).toBe(false);
+});
