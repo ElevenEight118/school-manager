@@ -170,10 +170,8 @@ function fetchTrainee(args) {
   if (enrolledCourses.length <= 0) {
     console.log(`Courses: None`);
   } else {
-    console.log(`Courses:`);
-    enrolledCourses.forEach((course) => {
-      console.log(`  - ${course.name}`);
-    });
+    const courseNames = enrolledCourses.map((course) => course.name);
+    console.log(`Courses: ${courseNames.join(', ')}`);
   }
 }
 

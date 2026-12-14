@@ -32,7 +32,9 @@ describe('trainee commands', () => {
     });
 
     test('creates a trainee with a unique ID', () => {
-      vi.spyOn(Math, 'random').mockReturnValueOnce(0.12345).mockReturnValueOnce(0.54321);
+      vi.spyOn(Math, 'random')
+        .mockReturnValueOnce(0.12345)
+        .mockReturnValueOnce(0.54321);
       storage.loadTraineeData.mockReturnValue([
         { id: 12345, firstName: 'Existing', lastName: 'Trainee' },
       ]);
@@ -158,9 +160,8 @@ describe('trainee commands', () => {
 
       handleTraineeCommand('GET', ['123']);
 
-      expect(consoleLogSpy).toHaveBeenCalledWith('Courses:');
-      expect(consoleLogSpy).toHaveBeenCalledWith('  - JavaScript');
-      expect(consoleLogSpy).not.toHaveBeenCalledWith('  - React');
+      expect(consoleLogSpy).toHaveBeenCalledWith('Courses: JavaScript');
+      expect(consoleLogSpy).not.toHaveBeenCalledWith('Courses: React');
     });
 
     test('rejects invalid trainee IDs', () => {
