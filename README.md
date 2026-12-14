@@ -3,7 +3,7 @@
 A command-line application for managing trainees, courses and course enrolments.
 Built as the Week 7 group project of the HackYourFuture Core Program.
 
-**Team:** Shaghayegh ([@chamisaw](https://github.com/chamisaw)) and Hassan Alkhalaf ([@ElevenEight118](https://github.com/ElevenEight118))
+**Team:** Shamisa Ahmadi ([@chamisaw](https://github.com/chamisaw)) and Hassan Alkhalaf ([@ElevenEight118](https://github.com/ElevenEight118))
 
 ## Getting started
 
@@ -106,6 +106,6 @@ data/                 trainees.json and courses.json
 
 ## How we worked
 
-We split the work: Shaghayegh built the course commands, the data storage, EXPORT HTML and the data protection, and Hassan built the trainee commands, the command parser, the CLI and TRAINEE SEARCH. Every feature was made on its own branch and merged through a pull request after a code review.
+We split the work: Shamisa built the course commands, the data storage, EXPORT HTML and the data protection, and Hassan built the trainee commands, the command parser, the CLI and TRAINEE SEARCH. Every feature was made on its own branch and merged through a pull request after a code review.
 
 The project specification is on the [HackYourFuture Hub](https://hub.hackyourfuture.nl/core-program-week-7).
