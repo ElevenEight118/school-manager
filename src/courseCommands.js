@@ -1,5 +1,6 @@
 import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
 const MAX_PARTICIPANTS = 20;
+const MAX_COURSES_PER_TRAINEE = 5;
 
 function isValidDate(dateString) {
   if (
@@ -95,12 +96,87 @@ function deleteCourse(id) {
   console.log(`DELETED: ${courseToDelete.id} ${courseToDelete.name}`);
 }
 
-function joinCourse() {
-  // TODO: Implement logic
+function joinCourse(courseId, traineeId) {
+  if (!courseId || !traineeId) {
+    console.log('ERROR: Must provide course ID and trainee ID');
+    return;
+  }
+
+  const courses = loadCourseData();
+  const course = findCourseById(courses, courseId);
+  if (!course) {
+    console.log(`ERROR: Course with ID ${courseId} does not exist`);
+    return;
+  }
+
+  const trainees = loadTraineeData();
+  const trainee = trainees.find((person) => person.id === Number(traineeId));
+  if (!trainee) {
+    console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
+    return;
+  }
+
+  if (course.participants.includes(trainee.id)) {
+    console.log('ERROR: The Trainee has already joined this course');
+    return;
+  }
+
+  if (course.participants.length >= MAX_PARTICIPANTS) {
+    console.log('ERROR: The course is full.');
+    return;
+  }
+
+  const traineeCourses = courses.filter((existingCourse) =>
+    existingCourse.participants.includes(trainee.id)
+  );
+  if (traineeCourses.length >= MAX_COURSES_PER_TRAINEE) {
+    console.log('ERROR: A trainee is not allowed to join more than 5 courses.');
+    return;
+  }
+
+  course.participants.push(trainee.id);
+
+  if (!saveCourseData(courses)) {
+    return;
+  }
+
+  console.log(`${trainee.firstName} ${trainee.lastName} Joined ${course.name}`);
 }
 
-function leaveCourse() {
-  // TODO: Implement logic
+function leaveCourse(courseId, traineeId) {
+  if (!courseId || !traineeId) {
+    console.log('ERROR: Must provide course ID and trainee ID');
+    return;
+  }
+
+  const courses = loadCourseData();
+  const course = findCourseById(courses, courseId);
+  if (!course) {
+    console.log(`ERROR: Course with ID ${courseId} does not exist`);
+    return;
+  }
+
+  const trainees = loadTraineeData();
+  const trainee = trainees.find((person) => person.id === Number(traineeId));
+  if (!trainee) {
+    console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
+    return;
+  }
+
+  if (!course.participants.includes(trainee.id)) {
+    console.log('ERROR: The Trainee did not join the course');
+    return;
+  }
+
+  course.participants = course.participants.filter(
+    (participantId) => participantId !== trainee.id
+  );
+
+  if (!saveCourseData(courses)) {
+    return;
+  }
+
+  console.log(`${trainee.firstName} ${trainee.lastName} Left ${course.name}`);
 }
 
 function getCourse(id) {
@@ -115,15 +191,16 @@ function getCourse(id) {
   const trainees = loadTraineeData();
 
   console.log(`${course.id} ${course.name} ${course.startDate}`);
-  console.log(`Participants (${course.participants.length}):`);
+  const participants = trainees.filter((trainee) =>
+    course.participants.includes(trainee.id)
+  );
 
-  course.participants.forEach((traineeId) => {
-    const participant = trainees.find((trainee) => trainee.id === traineeId);
-    if (participant) {
-      console.log(
-        `- ${participant.id} ${participant.firstName} ${participant.lastName}`
-      );
-    }
+  console.log(`Participants (${participants.length}):`);
+
+  participants.forEach((participant) => {
+    console.log(
+      `- ${participant.id} ${participant.firstName} ${participant.lastName}`
+    );
   });
 }
 
@@ -155,5 +232,21 @@ function getAllCourses() {
 }
 
 export function handleCourseCommand(subcommand, args) {
-  // Read the subcommand and call the appropriate function with the arguments
+  if (subcommand === 'ADD') {
+    addCourse(args[0], args[1]);
+  } else if (subcommand === 'UPDATE') {
+    updateCourse(args[0], args[1], args[2]);
+  } else if (subcommand === 'DELETE') {
+    deleteCourse(args[0]);
+  } else if (subcommand === 'JOIN') {
+    joinCourse(args[0], args[1]);
+  } else if (subcommand === 'LEAVE') {
+    leaveCourse(args[0], args[1]);
+  } else if (subcommand === 'GET') {
+    getCourse(args[0]);
+  } else if (subcommand === 'GETALL') {
+    getAllCourses();
+  } else {
+    console.log('ERROR: Unknown command');
+  }
 }
