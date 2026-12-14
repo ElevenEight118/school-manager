@@ -191,5 +191,23 @@ function fetchAllTrainees() {
 }
 
 export function handleTraineeCommand(subcommand, args) {
-  // Read the subcommand and call the appropriate function with the arguments
+  switch (subcommand) {
+    case 'ADD':
+      addTrainee(args);
+      break;
+    case 'UPDATE':
+      updateTrainee(args);
+      break;
+    case 'DELETE':
+      deleteTrainee(args);
+      break;
+    case 'GET':
+      fetchTrainee(args);
+      break;
+    case 'GETALL':
+      fetchAllTrainees();
+      break;
+    default:
+      console.log(`ERROR: Unknown subcommand ${subcommand}`);
+  }
 }
