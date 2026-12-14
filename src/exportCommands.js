@@ -1,9 +1,18 @@
 import fs from 'node:fs';
 import { loadCourseData, loadTraineeData } from './storage.js';
 
+export function isHtmlFileName(fileName) {
+  return fileName.substring(fileName.length - 5) === '.html';
+}
+
 function exportHtml(fileName) {
   if (!fileName) {
     console.log('ERROR: Must provide a file name');
+    return;
+  }
+
+  if (!isHtmlFileName(fileName)) {
+    console.log('ERROR: File name must end with .html');
     return;
   }
 
