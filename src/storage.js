@@ -60,10 +60,30 @@ export function saveTraineeData(trainees) {
   }
 }
 
+export function isValidCourseList(courses) {
+  if (!Array.isArray(courses)) {
+    return false;
+  }
+  const hasInvalidCourse = courses.some(
+    (course) =>
+      !course ||
+      typeof course.id !== 'number' ||
+      typeof course.name !== 'string' ||
+      typeof course.startDate !== 'string' ||
+      !Array.isArray(course.participants)
+  );
+  return !hasInvalidCourse;
+}
+
 export function loadCourseData() {
   try {
     const data = fs.readFileSync(COURSE_DATA_FILE_PATH, 'utf-8');
-    return JSON.parse(data);
+    const courses = JSON.parse(data);
+    if (!isValidCourseList(courses)) {
+      console.log('ERROR: Invalid course data');
+      return null;
+    }
+    return courses;
   } catch (error) {
     if (error.code === 'ENOENT') {
       return [];
