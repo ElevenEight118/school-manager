@@ -82,3 +82,21 @@ test('should restore trainee data when saving courses fails', () => {
   expect(consoleLogSpy).not.toHaveBeenCalledWith('DELETED: 123 Jane Smith');
   consoleLogSpy.mockRestore();
 });
+
+test('should not delete a trainee when course data cannot be loaded', () => {
+  vi.clearAllMocks();
+  const mockTrainees = [{ id: 123, firstName: 'Jane', lastName: 'Smith' }];
+
+  storage.loadTraineeData.mockReturnValue(mockTrainees);
+  storage.loadCourseData.mockReturnValue(null);
+  storage.saveTraineeData.mockReturnValue(true);
+  storage.saveCourseData.mockReturnValue(false);
+  const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+  deleteTrainee(['123']);
+
+  expect(storage.saveTraineeData).not.toHaveBeenCalled();
+  expect(storage.saveCourseData).not.toHaveBeenCalled();
+  expect(consoleLogSpy).not.toHaveBeenCalledWith('DELETED: 123 Jane Smith');
+  consoleLogSpy.mockRestore();
+});
