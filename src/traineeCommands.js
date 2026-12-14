@@ -79,7 +79,7 @@ export function updateTrainee(args) {
   console.log(`UPDATED: ${id} ${firstName} ${lastName}`);
 }
 
-function deleteTrainee(args) {
+export function deleteTrainee(args) {
   const id = Number(args[0]);
 
   if (!args[0] || args[0].trim() === '') {
@@ -100,22 +100,28 @@ function deleteTrainee(args) {
   if (courses === null) {
     return;
   }
-  const traineeExists = trainees.some((t) => t.id === id);
+  const trainee = trainees.find((t) => t.id === id);
 
-  if (!traineeExists) {
+  if (!trainee) {
     console.log(`ERROR: Trainee with ID ${id} does not exist`);
     return;
   }
 
+  for (const course of courses) {
+    if (!Array.isArray(course.participants)) {
+      console.log(`ERROR: Invalid course participants data`);
+      return;
+    }
+  }
   const updatedTrainees = trainees.filter((t) => t.id !== id);
+  for (const course of courses) {
+    course.participants = course.participants.filter((t) => t !== id);
+  }
   const saved = saveTraineeData(updatedTrainees);
   if (!saved) {
     return;
   }
 
-  for (const course of courses) {
-    course.participants = course.participants.filter((t) => t !== id);
-  }
   const coursesSaved = saveCourseData(courses);
   if (!coursesSaved) {
     const restored = saveTraineeData(trainees);
@@ -126,7 +132,7 @@ function deleteTrainee(args) {
     return;
   }
 
-  console.log(`DELETED: ${id}`);
+  console.log(`DELETED: ${id} ${trainee.firstName} ${trainee.lastName}`);
 }
 
 function fetchTrainee(args) {
