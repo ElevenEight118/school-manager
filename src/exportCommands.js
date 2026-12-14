@@ -52,7 +52,17 @@ function exportHtml(fileName) {
   let courseRows = '';
   courses.forEach((course) => {
     const full = course.participants.length >= 20 ? 'FULL' : '';
-    courseRows += `<tr><td>${course.id}</td><td>${escapeHtml(course.name)}</td><td>${escapeHtml(course.startDate)}</td><td>${course.participants.length}</td><td>${full}</td></tr>`;
+    let names = '';
+    course.participants.forEach((participantId) => {
+      const trainee = trainees.find((t) => t.id === participantId);
+      if (trainee) {
+        if (names !== '') {
+          names += ', ';
+        }
+        names += `${escapeHtml(trainee.firstName)} ${escapeHtml(trainee.lastName)}`;
+      }
+    });
+    courseRows += `<tr><td>${course.id}</td><td>${escapeHtml(course.name)}</td><td>${escapeHtml(course.startDate)}</td><td>${course.participants.length}</td><td>${names}</td><td>${full}</td></tr>`;
   });
 
   const html = `<!DOCTYPE html>
@@ -114,7 +124,7 @@ function exportHtml(fileName) {
 
   <h2>Courses (${courses.length})</h2>
   <table class="courses">
-    <tr><th>ID</th><th>Name</th><th>Start date</th><th>Participants</th><th>Status</th></tr>
+    <tr><th>ID</th><th>Name</th><th>Start date</th><th>Participants</th><th>Names</th><th>Status</th></tr>
     ${courseRows}
   </table>
 </body>
