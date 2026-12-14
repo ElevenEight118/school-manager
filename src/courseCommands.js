@@ -14,8 +14,12 @@ export function isValidDate(dateString) {
   const month = Number(dateString.substring(5, 7));
   const day = Number(dateString.substring(8, 10));
 
-  if (isNaN(year) || isNaN(month) || isNaN(day)) {
-    return false;
+  for (let i = 0; i < dateString.length; i++) {
+    const char = dateString[i];
+    const isDash = i === 4 || i === 7;
+    if (!isDash && !'0123456789'.includes(char)) {
+      return false;
+    }
   }
   if (month < 1 || month > 12 || day < 1 || day > 31) {
     return false;
