@@ -177,17 +177,55 @@ function fetchTrainee(args) {
 
 function fetchAllTrainees() {
   const trainees = loadTraineeData();
+
   if (trainees === null) {
     return;
   }
 
   trainees.sort((a, b) => a.lastName.localeCompare(b.lastName));
+
+  console.log('Trainees:');
+
   for (const trainee of trainees) {
     console.log(`${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
   }
+
+  console.log();
   console.log(`Total: ${trainees.length}`);
 }
 
+function searchTrainees(args) {
+  const query = args[0];
+
+  if (!query) {
+    console.log('ERROR: Must provide a query');
+    return;
+  }
+
+  const trainees = loadTraineeData();
+
+  if (trainees === null) {
+    return;
+  }
+
+  const searchQuery = query.toLowerCase();
+
+  const results = trainees.filter((trainee) => {
+    return (
+      trainee.firstName.toLowerCase().includes(searchQuery) ||
+      trainee.lastName.toLowerCase().includes(searchQuery)
+    );
+  });
+
+  console.log('Results:');
+
+  for (const trainee of results) {
+    console.log(`${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
+  }
+
+  console.log();
+  console.log(`Total: ${results.length}`);
+}
 export function handleTraineeCommand(subcommand, args) {
   switch (subcommand) {
     case 'ADD':
@@ -204,6 +242,9 @@ export function handleTraineeCommand(subcommand, args) {
       break;
     case 'GETALL':
       fetchAllTrainees();
+      break;
+    case 'SEARCH':
+      searchTrainees(args);
       break;
     default:
       console.log(`ERROR: Unknown subcommand ${subcommand}`);
