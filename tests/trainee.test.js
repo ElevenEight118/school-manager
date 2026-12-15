@@ -192,9 +192,65 @@ describe('trainee commands', () => {
 
       handleTraineeCommand('GETALL', []);
 
-      expect(consoleLogSpy).toHaveBeenNthCalledWith(1, '2 Jane Alpha');
-      expect(consoleLogSpy).toHaveBeenNthCalledWith(2, '1 John Zulu');
-      expect(consoleLogSpy).toHaveBeenNthCalledWith(3, 'Total: 2');
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(1, 'Trainees:');
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(2, '2 Jane Alpha');
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(3, '1 John Zulu');
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(4);
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(5, 'Total: 2');
+    });
+  });
+
+  describe('SEARCH', () => {
+    test('finds partial first names ignoring case', () => {
+      storage.loadTraineeData.mockReturnValue([
+        { id: 1, firstName: 'John', lastName: 'Doe' },
+        { id: 2, firstName: 'Jane', lastName: 'Smith' },
+      ]);
+
+      handleTraineeCommand('SEARCH', ['JO']);
+
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(1, 'Results:');
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(2, '1 John Doe');
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(3);
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(4, 'Total: 1');
+    });
+
+    test('finds partial last names ignoring case', () => {
+      storage.loadTraineeData.mockReturnValue([
+        { id: 1, firstName: 'John', lastName: 'Doe' },
+        { id: 2, firstName: 'Jane', lastName: 'Smith' },
+      ]);
+
+      handleTraineeCommand('SEARCH', ['SMI']);
+
+      expect(consoleLogSpy).toHaveBeenCalledWith('2 Jane Smith');
+      expect(consoleLogSpy).toHaveBeenCalledWith('Total: 1');
+    });
+
+    test('returns zero results when no trainees match', () => {
+      storage.loadTraineeData.mockReturnValue([
+        { id: 1, firstName: 'John', lastName: 'Doe' },
+      ]);
+
+      handleTraineeCommand('SEARCH', ['xyz']);
+
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(1, 'Results:');
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(2);
+      expect(consoleLogSpy).toHaveBeenNthCalledWith(3, 'Total: 0');
+    });
+
+    test('requires a search query', () => {
+      handleTraineeCommand('SEARCH', []);
+
+      expect(consoleLogSpy).toHaveBeenCalledWith('ERROR: Must provide a query');
+    });
+
+    test('handles trainee storage errors safely', () => {
+      storage.loadTraineeData.mockReturnValue(null);
+
+      handleTraineeCommand('SEARCH', ['John']);
+
+      expect(consoleLogSpy).not.toHaveBeenCalled();
     });
   });
 
